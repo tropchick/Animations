@@ -136,6 +136,7 @@ const CHESS = [
   {id: 'GydriChess', cover: 'GydriCover', show: 'gydri'},
   {id: 'HartmanChess', cover: 'HartmanCover', show: 'hartman'},
   {id: 'AdidasChess', cover: 'AdidasCover', show: 'adidas'},
+  {id: 'PinocchioChess', cover: 'PinocchioCover', show: 'pinocchio'},
 ];
 
 export const RemotionRoot = () => (
