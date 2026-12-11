@@ -65,6 +65,8 @@ class EditIntegrationTests(unittest.TestCase):
                             [{"start": .2, "end": .8, "text": "Test écoute и кадр", "accent": "Test"}])
             self.assertEqual(report["frames"], 90)
             self.assertEqual(report["shots"][0]["fit"], "contain")
+            self.assertGreater(report["shots"][0]["caption_y"], 1300)
+            self.assertEqual(report["shots"][1]["caption_y"], 1110)
             streams = probe(output)["streams"]
             self.assertEqual((streams[0]["width"], streams[0]["height"]), (1080, 1920))
             self.assertEqual(streams[1]["codec_type"], "audio")

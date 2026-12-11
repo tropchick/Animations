@@ -275,7 +275,12 @@ def _segments(selections, folder, fps):
             raise ClipError(shot_id, error) from error
         if int(clip.get("nb_frames", "0")) != frames:
             raise ClipError(shot_id, f"Source yielded fewer frames than planned: {path}")
-        timeline.append({"file": name, "frames": frames, "fit": mode})
+        width, height = _dimensions(stream)
+        lower_edge = HEIGHT / 2 + WIDTH * height / width / 2
+        # Put captions just below landscape footage when the portrait padding is
+        # tall enough, keeping the visible action clear of the caption block.
+        caption_y = round(lower_edge + 142) if mode == "contain" and lower_edge <= 1300 else 1110
+        timeline.append({"file": name, "frames": frames, "fit": mode, "caption_y": caption_y})
     (folder / "concat.txt").write_text(
         "".join(f"file '{item['file']}'\n" for item in timeline), encoding="utf-8"
     )
@@ -312,7 +317,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
-def _captions(items, end, folder, *, labels=None, srt_items=None):
+def _captions(items, end, folder, *, labels=None, srt_items=None, positions=()):
     if not items and not labels and not srt_items:
         return None, None
     ass_entries, srt_entries = [], []
@@ -343,7 +348,8 @@ def _captions(items, end, folder, *, labels=None, srt_items=None):
         size = min(78, round(1860 / max(24, longest)))
         if len(wrapped) > 2:
             size = min(size, 58)
-        position = rf"{{\pos(520,1110)\fs{size}}}"
+        y = max((y for first, last, y in positions if first < stop and last > start), default=1110)
+        position = rf"{{\pos(520,{y})\fs{size}}}"
         ass_entries.append(
             f"Dialogue: 1,{_timestamp(start,True)},{_timestamp(stop,True)},Captions,,0,0,0,,{position}{excerpt}"
         )
@@ -434,7 +440,9 @@ def render(audio, selections, output, scratch, captions=None, fps=30, *, srt_cap
         folder = Path(work_dir)
         staged = Path(stage_dir) / output.name
         timeline, frames = _segments(selections, folder, fps)
-        ass, srt = _captions(captions, end, folder, labels=labels, srt_items=srt_captions)
+        positions = [(selection["shot"]["start"], selection["shot"]["end"], item["caption_y"])
+                     for selection, item in zip(selections, timeline)]
+        ass, srt = _captions(captions, end, folder, labels=labels, srt_items=srt_captions, positions=positions)
         speech_inputs, audio_graph = _audio_filter(narration, selections, end)
         video_args = (
             ["-vf", f"ass={ass.name}", "-c:v", "libx264", "-threads", 2, "-preset", "superfast", "-crf", 20]
