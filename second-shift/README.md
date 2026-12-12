@@ -1,8 +1,14 @@
-# Вторая смена · пробы персонажей 02
+# Вторая смена · персонажи и ресторан
 
 [Актёрская проба](review/motion.mp4) · [Обзор 360°](review/spin.mp4) · [Сравнение с первой сборкой](review/comparison.png) · [Все кадры](review)
 
 [Библия](docs/README.md) · [Статус и дефекты](docs/progress.md) · [Навык](../skills/cinematic-anime-3d/SKILL.md) · [Внешние инструменты](vendor/README.md)
+
+## Этап 3 · ресторан
+
+[Сцена Blender](restaurant/restaurant.blend) · [Галерея и инструкция](restaurant/README.md) · [День](restaurant/proof/Lane-day.png) · [Ночь](restaurant/proof/Lane-night.png) · [Герой у окна](restaurant/proof/Mirror-night.png)
+
+Световые состояния выбираются кадрами 1 и 2. Зал сохранён без актёров. Герой добавляется отдельно для проверки масштаба и отражения.
 
 ## Проба героя
 
