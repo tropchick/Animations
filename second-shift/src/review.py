@@ -31,3 +31,10 @@ for mode in sys.argv[sys.argv.index('--')+1:]:
  if mode=='moods':
   for n,brow,lip,v in [('smile','up','corner-puller',.68),('alarm','inner-up','open',.46),('frown','down','compression',.77)]:
    mood(brow,lip,v);shot(n,12)
+ if mode=='night':
+  s.world.color=(.002,.008,.014)
+  for light,color,power in zip(sorted(b.data.lights,key=lambda l:l.name),[(.95,.58,.32),(.19,.62,1),(1,.42,.12),(.08,.51,.73),(.25,.5,.75)],[5,1.9,22,4,1.2]):
+   light.color=color;light.energy=power
+  b.data.lights['Softbox'].size=.32
+  s.view_settings.exposure=-.52
+  shot('night',-32,1.54,1.05,-.094,w=512,h=696)

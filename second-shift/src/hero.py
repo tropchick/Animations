@@ -117,5 +117,9 @@ def shot(angle=0,z=1.588,r=.74,y=-.078,x=0):
  a=math.radians(angle);cam.location=(x+r*math.sin(a),y-r*math.cos(a),z);cam.rotation_euler=(Vector((x,y,z))-cam.location).to_track_quat('-Z','Y').to_euler()
 shot();s.frame_set(1)
 s.render.resolution_x=400;s.render.resolution_y=460
+if os.getenv('CAST'):
+ import cast
+ cast.build(int(os.environ['CAST']),s,body,mesh,mat,curve,shot)
+ sys.exit(0)
 if os.getenv('ALL'):b.ops.wm.save_as_mainfile(filepath=str(P.parent/'hero.blend'),compress=True)
 s.render.filepath='/tmp/face.png';b.ops.render.render(write_still=True)
