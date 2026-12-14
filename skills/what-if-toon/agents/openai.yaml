@@ -1,0 +1,4 @@
+interface:
+  display_name: "Что, если… • Сюжетная анимация"
+  short_description: "Рисованные герои в 3D и длинные выпуски для YouTube"
+  default_prompt: "Используй $what-if-toon для создания сюжетного выпуска «Что, если…» с озвучкой и материалами для YouTube."
