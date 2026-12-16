@@ -9,36 +9,47 @@
 ```sh
 npm install --no-save three@0.187.0 esbuild@0.28.1
 node what-if-toon/scripts/test.mjs
-node what-if-toon/scripts/render.cjs --entry what-if-toon/scripts/plaza.mjs --frames 17,57,114,156 --out selected
+node what-if-toon/scripts/test-space.mjs
+node what-if-toon/scripts/render.cjs --out selected
 ```
 
-Команда установки нужна только при отсутствии зависимостей. Не меняй версии в рабочем проекте без необходимости. Если версии несовместимы, собери пробу в отдельной временной папке. Папка скилла остаётся неизменной.
+По умолчанию рендерится набор ключевых кадров [полёта над трамваем](../scripts/airmail.mjs). Для полной пробы используй команды ниже. Старая проба с карандашом доступна через `--entry what-if-toon/scripts/example.mjs`.
+
+Команда установки нужна только при отсутствии зависимостей. Не меняй версии в рабочем проекте без необходимости. Если версии несовместимы, собери пробу в отдельной временной папке. Папка скилла остаётся неизменной. Для запуска test-space.mjs пакет three должен быть видим из папки scripts; если скилл установлен отдельно, скопируй scripts в тестовый проект.
 
 ## Как создать свой эпизод
 
-Создай в проекте файл постановки. Вариант — скопировать папку scripts в рабочую папку toon, а новый файл my-shot.mjs положить рядом с папкой toon. Модули скилла можно подключить и напрямую. Используй `--entry my-shot.mjs`, передай фактический диапазон кадров. Короткий пример ниже даёт 60 кадров прохода влево. Свои новые предметы, действия и реакции добавь в pose.
+Создай в проекте файл постановки. Вариант — скопировать папку scripts в рабочую папку toon, а новый файл my-shot.mjs положить рядом с папкой toon. Модули скилла можно подключить и напрямую. Используй `--entry my-shot.mjs`, передай фактический диапазон кадров. Начни с [правил объёмной постановки](world.md). Пример ниже ведёт камеру вдоль героя и опускает её к его лицу. Постоянные опоры лежат на земле и за маршрутом. Для собственной сцены задай другие координаты, событие и реакцию.
 
 ```js
-import {stage,expose,ground,grove,rail,V} from './toon/stage.mjs'
-import {actor,wardrobe} from './toon/puppet.mjs'
+import { stage, expose, ground, grove, rail, lodge, V } from './toon/stage.mjs'
+import { wardrobe } from './toon/puppet.mjs'
+import { orbit, paperActor } from './toon/space.mjs'
+import { spatialAudit } from './toon/depth.mjs'
 
-export function setup(options){
-  const st=stage(options)
+export function setup(options) {
+  const st = stage(options)
   ground(st.scene)
   grove(st.scene)
   rail(st.scene)
-  const person=actor(st.scene,wardrobe.pine)
-  function pose(f){
-    const u=f/59, distance=1.86*u, x=.93-distance
-    st.lens([x+.12,1.08,5.1],[x-.12,1.06,0])
-    const body=person.pose({root:[x,0,0],dir:-1,walk:{distance,stride:.93},mood:'smirk'})
-    const audit=st.audit({
-      shot:0, mode:'track', actors:{hero:body},
-      pins:[V(0,0,-1),V(1,1,-4)]
+  lodge(st.scene)
+  const measure = spatialAudit(st)
+  const person = paperActor(st, wardrobe.pine)
+  function pose(f) {
+    const u = f / 59, distance = 1.86 * u, x = .93 - distance
+    const cam = orbit([x, 1, 0], [-22, 24, 5.2], [16, 5, 3.8], u, { glide: .5 })
+    st.lens(cam.eye, cam.target, cam.fov)
+    const body = person.pose({
+      root: [x, 0, 0], axis: [-1, 0], dir: -1,
+      walk: { distance, stride: .93 }, mood: 'smirk'
     })
-    return {frame:f,head:st.screen(body.head),audit}
+    const audit = measure({
+      shot: 0, actors: { hero: body },
+      pins: [V(0, 0, -1), V(1, 1, -4)]
+    })
+    return { frame: f, head: st.screen(body.head), audit }
   }
-  return expose(st,options,pose,()=>[0,60])
+  return expose(st, options, pose, () => [0, 60])
 }
 ```
 
@@ -46,15 +57,18 @@ export function setup(options){
 
 | Задача | Откуда взять решение |
 |---|---|
+| Движение камеры, люди в глубине и посадка на движущуюся поверхность | [space.mjs](../scripts/space.mjs), [airmail.mjs](../scripts/airmail.mjs), [avenue.mjs](../scripts/avenue.mjs). Для смены направления, света и ритма перестраивай сцену по смыслу. |
 | Общая сцена, свет, контактная тень, камера | [stage.mjs](../scripts/stage.mjs). Единицы — метры. Y вверх, камера со стороны +Z. Функция screen возвращает пиксели и глубину. focus включает выборочную мягкость за объектом. Для городской площади функция square задаёт собственное освещение. |
-| Персонаж | [puppet.mjs](../scripts/puppet.mjs). Высота около 1,8 м. Образы oat и pine подходят для простой одежды, courier носит куртку, очки и шарф. У florist есть пучок и воротник, у vendor — кепка и фартук. Сохрани характер, адаптируй костюм, лицо и движения под историю. Для крупного поворота перерисуй профиль или спину. Карточка ориентирована вдоль X и Y, вид с ребра не подходит. |
+| Персонаж в фиксированной плоскости | [puppet.mjs](../scripts/puppet.mjs). Высота около 1,8 м. Образы oat и pine подходят для простой одежды, courier носит куртку, очки и шарф. У florist есть пучок и воротник, у vendor — кепка и фартук. Сохрани характер, адаптируй костюм, лицо и движения под историю. Для крупного поворота перерисуй профиль или спину. Карточка ориентирована вдоль X и Y, вид с ребра не подходит. |
 | Походка и жест | [motion.mjs](../scripts/motion.mjs). В pose передай root, направление dir и положительную пройденную дистанцию walk.distance в метрах. Знак уже учтён. На остановке подведи цикл к двойной опоре, оставь walk и плавно доведи settle до единицы. Для хвата укажи мировые точки в hands. Учитывай размер кисти при нажатии. |
 | Карандаш, другой инструмент или перенос следа в объём | [example.mjs](../scripts/example.mjs) и [drawing.mjs](../scripts/drawing.mjs). Точки рисунка заданы от 0 до 1 на бумаге. Старт контура в кадре 59, завершение в 107. Грифель и изображение используют один путь. Вынеси объём из тех же вершин. Кадры 0–221. |
 | Зрение сквозь стену | [vision.mjs](../scripts/vision.mjs) и [section.mjs](../scripts/section.mjs). Предмет физически за стеной. Прозрачная область обновляется локально. Луч через цель даёт положение пальца на плоскости героя. Кадры 0–167. |
 | Площадь, транспорт и голубь | [plaza.mjs](../scripts/plaza.mjs), [town.mjs](../scripts/town.mjs), [pigeon.mjs](../scripts/pigeon.mjs). Камера опускается к герою, зерно переходит из руки в полёт, затем на землю и к клюву. Нарисуй собственные фасады и реквизит. Заменяй текст rank для каждого языка. Кадры 0–197. |
 | Нажатие и свет | [twilight.mjs](../scripts/twilight.mjs). Герой идёт влево, смещает красный ползунок, фонарь освещает площадку и лицо. Сравни касание на 59-м кадре, крайнее положение на 65-м, свет на 71-м. Кадры 0–98. |
 
-### Контакт в новой постановке
+### Контакт в фиксированной плоскости actor
+
+Для поворота камеры вокруг героя и движения в глубину используй [paperActor](world.md). Ниже описана механика обычного actor для неподвижной рабочей плоскости.
 
 `root` — массив [x, y, z] в метрах. `hands` — массив из двух элементов. Первый управляет дальней рукой, второй ближней. Для свободной руки передай `null`, для занятой — вектор `V(x,y,z)` из stage.mjs, он же THREE.Vector3. Плоскость героя проходит на глубине root[2]. Для касания подведи героя и предмет к одной глубине. Для указания на удалённый объект найди пересечение луча с плоскостью героя через aim из section.mjs. Это разные физические действия.
 
@@ -64,7 +78,7 @@ export function setup(options){
 
 ### Автоматическая проверка нового плана
 
-Рендерь последовательность без пропущенных кадров. Для примера выше передай `--entry my-shot.mjs --frames 0-59 --out walk`, затем запусти `node what-if-toon/scripts/continuity.mjs walk`. Для новой сцены передай в `st.audit` следующие данные.
+Рендерь последовательность без пропущенных кадров. Для примера выше передай `--entry my-shot.mjs --frames 0-59 --out walk`, затем запусти `node what-if-toon/scripts/continuity.mjs walk`. Запусти `node what-if-toon/scripts/space-check.mjs walk 30`. Для новой сцены передай в `measure` (обёртку над `st.audit`) следующие данные.
 
 - Меняй shot на склейке. Для плавного движения используй mode 'move', для горизонтальной проводки 'track', для неподвижной камеры 'lock'. Режим можно поменять внутри плана в момент остановки. Не меняй shot, чтобы скрыть скачок.
 - Дай в pins две разные неподвижные точки сцены в пространстве перед камерой. Одну возьми вблизи, другую в глубине. Сохраняй их порядок. В режиме lock проверяется смещение от первого кадра покоя с допуском 0,35 пикселя. При track проверяется неизменность высоты и направление проезда. Резкие изменения скорости ориентиров при 30 кадрах/с помечаются для просмотра. На другом темпе пересмотри порог.
@@ -75,7 +89,10 @@ export function setup(options){
 ## Полные пробы
 
 ```sh
-node what-if-toon/scripts/render.cjs --out pencil --frames 0-221
+node what-if-toon/scripts/render.cjs --out flight --frames 0-359
+node what-if-toon/scripts/continuity.mjs flight
+node what-if-toon/scripts/space-check.mjs flight 30
+node what-if-toon/scripts/render.cjs --entry what-if-toon/scripts/example.mjs --out pencil --frames 0-221
 node what-if-toon/scripts/render.cjs --entry what-if-toon/scripts/vision.mjs --out vision --frames 0-167
 node what-if-toon/scripts/render.cjs --entry what-if-toon/scripts/plaza.mjs --out plaza --frames 0-197
 node what-if-toon/scripts/render.cjs --entry what-if-toon/scripts/twilight.mjs --out lamp --frames 0-98
@@ -95,7 +112,7 @@ python what-if-toon/scripts/pixels.py --pencil pencil --vision vision --plaza pl
 Для технического просмотра без звука используй FFmpeg. Размер видео унаследуется от кадров. В случае локализации предварительно повтори расчёт времени по фактической дорожке.
 
 ```sh
-ffmpeg -framerate 30 -i plaza/%06d.jpg -vf "scale=iw:ih:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset fast -crf 16 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart proof.mp4
+ffmpeg -framerate 30 -i flight/%06d.jpg -vf "scale=iw:ih:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset fast -crf 16 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart proof.mp4
 python what-if-toon/scripts/study.py proof.mp4 sheets --step 0.4 --stills 1.9 3.8 5.2
 python what-if-toon/scripts/flow.py proof.mp4 0.2 1.6 --zone 0.05 0.12 0.95 0.45 --out motion.csv
 ```

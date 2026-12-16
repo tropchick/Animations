@@ -11,16 +11,14 @@ const W = Number(arg('width', 540)),
   samples = Number(arg('samples', 1))
 const out = path.resolve(arg('out', 'preview')),
   key = '/' + require('node:crypto').randomBytes(20).toString('hex') + '/'
-const frames = arg(
-  'frames',
-  arg('entry', '').endsWith('twilight.mjs')
-    ? '0,16,36,48,59,65,72,89,98'
-    : arg('entry', '').endsWith('plaza.mjs')
-      ? '0,20,48,57,75,90,114,124,156,194'
-      : arg('entry', '').endsWith('vision.mjs')
-        ? '0,20,48,64,76,89,104,121,154'
-        : '0,24,57,79,103,127,150,180,212',
-)
+const entry = path.resolve(arg('entry', path.join(__dirname, 'airmail.mjs')))
+const samplesByEntry = {
+  'airmail.mjs': '0,31,56,80,113,147,167,208,225,249,284,316,348,359',
+  'twilight.mjs': '0,16,36,48,59,65,72,89,98',
+  'plaza.mjs': '0,20,48,57,75,90,114,124,156,194',
+  'vision.mjs': '0,20,48,64,76,89,104,121,154',
+}
+const frames = arg('frames', samplesByEntry[path.basename(entry)] ?? '0,24,57,79,103,127,150,180,212')
   .split(',')
   .flatMap((item) => {
     const [a, b = a] = item.split('-').map(Number)
@@ -76,7 +74,6 @@ const exe = [
 ].find((s) => s && fs.existsSync(s))
 if (!exe) throw Error('Provide --browser with a Chrome or Edge executable')
 const project = require('node:module').createRequire(path.resolve('package.json'))
-const entry = path.resolve(arg('entry', path.join(__dirname, 'example.mjs')))
 const js = project('esbuild').buildSync({
   entryPoints: [entry],
   bundle: true,
@@ -112,7 +109,9 @@ function finish(error) {
 }
 function timeout() {
   clearTimeout(timer)
-  timer = setTimeout(() => finish('No frame received for 120s. Check WebGL2 and browser.'), 120000)
+  // Compiling shadows on a cold software renderer can outlast the first frame.
+  const seconds = index === 0 ? 300 : 120
+  timer = setTimeout(() => finish('No frame received for ' + seconds + 's. Check WebGL2 and browser.'), seconds * 1000)
 }
 const quality = Number(arg('quality', 0.97))
 if (!Number.isFinite(quality) || quality < 0.5 || quality > 1)

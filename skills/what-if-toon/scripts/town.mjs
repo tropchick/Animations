@@ -3,7 +3,7 @@ import { V, C, canvas, texture, mesh, block, batch, diffuse, ao, rng } from './s
 
 // A walkable plaza. All paving follows the ground plane. The building pattern repeats
 // in world units so that the brick courses agree on adjacent faces.
-function tiles(seed, stone = false) {
+export function tiles(seed, stone = false) {
   const r = rng(seed),
     a = canvas(1024),
     c = a.getContext('2d')
@@ -73,7 +73,7 @@ function sky(scene) {
   c.fillRect(0, 0, 1280, 1280)
   scene.background = texture(a)
 }
-function buildings(scene, seed) {
+export function buildings(scene, seed, avenue = false) {
   const b = batch(scene),
     r = rng(seed),
     map = tiles(seed + 1)
@@ -174,6 +174,17 @@ function buildings(scene, seed) {
       )
       box(col, u, 2.025, 0.819, w / 19 + 0.003, 0.172, 0.051)
     }
+  }
+  if (avenue) {
+    for (const sign of [-1, 1]) {
+      for (let i = -7; i <= 4; i++) {
+        const id = i + 8 + (sign > 0 ? 2 : 0)
+        facade(sign * (6.82 + (id % 3) * .28), 5.7 * i, -sign * Math.PI / 2,
+          5.7, [2,3,2,1,2][id % 5], id)
+      }
+    }
+    for (let k = -1; k <= 1; k++) facade(5.5 * k, -43, 0, 5.5, 2 + (k === 0 ? 1 : 0), k + 5)
+    return b.finish(false, true)
   }
   for (const s of [-1, 1]) {
     for (let i = 0; i < 6; i++)

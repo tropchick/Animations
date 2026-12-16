@@ -277,6 +277,8 @@ export function actor(scene, style = wardrobe.oat, scale = 1) {
     tilt = 0,
     walk = null,
     hands = [],
+    armBend = [],
+    ankles = null, // optional in-plane locations projected from a 3D route
     crouch = 0,
     light = 0.23,
     wide = 47,
@@ -322,21 +324,28 @@ export function actor(scene, style = wardrobe.oat, scale = 1) {
       const j = i * 2 - 1,
         side = j * dir,
         rel = ([a, b]) => [a - travel * dir, b]
-      const ankle = moving ? rel(legs[i].foot) : [side * wide, 0]
+      const ankle = ankles ? local(ankles[i]) : moving ? rel(legs[i].foot) : [side * wide, 0]
       const bend = moving ? rel(legs[i].knee) : null
+      if (ankles && bend) {
+        const source = rel(legs[i].foot)
+        bend[0] += 0.5 * (ankle[0] - source[0])
+        bend[1] += 0.5 * (ankle[1] - source[1])
+      }
       // While the torso turns to face the camera at the stop, uncross the hips.
       // Preserve the ankle in world space, including the last plant of a mirrored pass.
       const stop = Math.max(0, Math.min(1, walk?.settle ?? 0))
       const legSide = side + (Math.sign(ankle[0]) - side) * stop
-      const soften = moving ? 0.12 + 0.61 * Math.min(1, -ankle[1] / 38) : 0
+      const soften = moving ? 0.12 + 0.61 * Math.min(1, Math.max(0, -ankle[1] / 38)) : 0
       const knee = moving
         ? [
             bend[0] * soften + (1 - soften) * (ankle[0] * 0.5 + legSide * 15) + dir * crouch * 0.79,
             bend[1] + 0.5 * crouch,
           ]
-        : [side * (wide * 0.68) + dir * crouch * 0.85, -109 + bob * 0.52]
+        : [ankle[0] * 0.68 + dir * crouch * 0.85, -109 + bob * 0.52 + ankle[1] * 0.5]
       const toe = [ankle[0] + 13 * dir, ankle[1] - 4]
-      line(c, [legSide * 32, -219 + bob], knee, [ankle[0], ankle[1] - 4], 8.3)
+      const hip = [legSide * 32, -219 + bob], heel = [ankle[0], ankle[1] - 4]
+      if (style.edge) line(c, hip, knee, heel, 12.8, style.edge)
+      line(c, hip, knee, heel, 8.3)
       line(c, [ankle[0], ankle[1] - 4], toe, null, 8.3)
       const pix = new T.Vector3(...ankle, 1).applyMatrix3(
         new T.Matrix3().set(
@@ -373,7 +382,9 @@ export function actor(scene, style = wardrobe.oat, scale = 1) {
       }
       const d = Math.hypot(h[0] - shoulder[0], h[1] - shoulder[1])
       if (d > 277) throw Error('Move torso towards target. Arm reach ' + (d * unit).toFixed(3))
-      const elbow = joint(shoulder, h, Math.max(d / 2 + 1, 103), moving || hands[i] ? dir : -side)
+      const elbowSide = armBend[i] ?? (moving || hands[i] ? dir : -side)
+      if (![1, -1].includes(elbowSide)) throw Error('Use 1 or -1 for the elbow bend')
+      const elbow = joint(shoulder, h, Math.max(d / 2 + 1, 103), elbowSide)
       shoulders.push(world(shoulder))
       grips.push(world(h))
       if (i === 1) {
@@ -393,7 +404,10 @@ export function actor(scene, style = wardrobe.oat, scale = 1) {
       if (sleeves) {
         line(c, shoulder, elbow, h, 25)
         line(c, shoulder, elbow, h, 14, style.top)
-      } else line(c, shoulder, elbow, h, 8.6)
+      } else {
+        if (style.edge) line(c, shoulder, elbow, h, 13.2, style.edge)
+        line(c, shoulder, elbow, h, 8.6)
+      }
       const palm = handRadius(1, !!hands[i]) * U
       oval(c, ...h, palm, palm, limb)
     }
