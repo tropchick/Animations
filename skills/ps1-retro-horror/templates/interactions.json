@@ -1,0 +1,240 @@
+{
+  "title": "Contact study: door, parcel, transfer",
+  "fps": 30,
+  "aspect": "16:9",
+  "seed": 2611,
+  "cast": {
+    "Jo": {
+      "age": 37,
+      "gender": "woman",
+      "jacket": "#e5a645",
+      "backpack": true,
+      "hair": "ponytail"
+    },
+    "Sam": {
+      "gender": "man",
+      "age": 59,
+      "hair": "short",
+      "accessory": "glasses",
+      "jacket": "#55958e",
+      "outfit": "work",
+      "build": 1.04
+    }
+  },
+  "scenes": [
+    {
+      "id": "portal",
+      "set": "hospital",
+      "frames": 105,
+      "motion_fps": 15,
+      "portal": [
+        0.38,
+        3.09
+      ],
+      "actors": [
+        {
+          "id": "Jo",
+          "action": "door",
+          "target": "door",
+          "ride_handle": true,
+          "arm": 1
+        }
+      ],
+      "shots": [
+        {
+          "id": "hinge",
+          "at": 0,
+          "mode": "push",
+          "eye": [
+            0.65,
+            1.83,
+            -1.26
+          ],
+          "aim": [
+            -0.15,
+            1.13,
+            -4.18
+          ],
+          "fov": 48,
+          "push": 0.087
+        }
+      ],
+      "events": [
+        {
+          "kind": "creak",
+          "at": 0.4,
+          "duration": 2.7,
+          "gain": 0.21,
+          "pan": -0.14
+        }
+      ]
+    },
+    {
+      "id": "parcel",
+      "set": "hospital",
+      "frames": 159,
+      "portal": [
+        6,
+        7
+      ],
+      "actors": [
+        {
+          "id": "Jo",
+          "item": "box",
+          "beats": [
+            {
+              "start": 0,
+              "end": 2.64,
+              "action": "pickup",
+              "from": [
+                0,
+                0,
+                -1.6
+              ]
+            },
+            {
+              "start": 2.64,
+              "action": "carry",
+              "from": [
+                0,
+                0,
+                -1.6
+              ],
+              "to": [
+                0,
+                0,
+                0.52
+              ]
+            }
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "id": "hands",
+          "at": 0,
+          "mode": "lock",
+          "eye": [
+            1.71,
+            0.96,
+            0.46
+          ],
+          "aim": [
+            0,
+            0.87,
+            -1.47
+          ],
+          "fov": 48
+        },
+        {
+          "id": "follow",
+          "at": 79,
+          "mode": "track",
+          "eye": [
+            1.76,
+            1.57,
+            0.96
+          ],
+          "aim": [
+            0,
+            0.97,
+            -1.54
+          ],
+          "move": [
+            0,
+            0,
+            2.1
+          ],
+          "fov": 44
+        }
+      ],
+      "events": [
+        {
+          "kind": "cloth",
+          "at": 1.29,
+          "duration": 0.64,
+          "gain": 0.28
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "set": "hospital",
+      "frames": 90,
+      "portal": [
+        4,
+        5
+      ],
+      "actors": [
+        {
+          "id": "Jo",
+          "from": [
+            -0.52,
+            0,
+            0.178
+          ],
+          "yaw": 1.570796327,
+          "action": "pass",
+          "arm": 1,
+          "item_yaw":0,
+          "target_keys":[[0,[-0.36,0.91,0]],[1.2,[-0.047,1.14,0]],[1.58,[-0.047,1.14,0]],[2.65,[-0.404,0.88,0]]],
+          "beats": [
+            {
+              "start": 0,
+              "end": 1.5,
+              "item_offset":0.047,
+              "item": "phone"
+            },
+            {
+              "start": 1.5,
+              "action": "glance"
+            }
+          ]
+        },
+        {
+          "id": "Sam",
+          "from": [
+            0.52,
+            0,
+            0.178
+          ],
+          "yaw": -1.570796327,
+          "action": "receive",
+          "arm": 0,
+          "item_yaw":0,
+          "target_keys":[[0.35,[0.381,0.917,0]],[1.41,[0.047,1.14,0]],[1.68,[0.047,1.14,0]],[2.85,[0.309,1.246,0]]],
+          "beats": [
+            {
+              "start": 0,
+              "end": 1.5
+            },
+            {
+              "start": 1.5,
+              "item_offset":-0.047,
+              "item": "phone"
+            }
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "id": "agreement",
+          "mode": "push",
+          "at": 0,
+          "eye": [
+            0.02,
+            1.48,
+            2.61
+          ],
+          "aim": [
+            0,
+            1.22,
+            0
+          ],
+          "fov": 37,
+          "push": 0.145
+        }
+      ]
+    }
+  ]
+}

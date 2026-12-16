@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.cache/
+.cache-*/
+build/
+out/
+.env*
+.voice/
+*.mp4
+*.wav
+*.part
+*.npz

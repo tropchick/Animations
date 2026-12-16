@@ -1,0 +1,5 @@
+interface:
+  display_name: "PS1 Retro Horror"
+  short_description: "Поставить и собрать трёхмерный хоррор эпохи PS1"
+  brand_color: "#306658"
+  default_prompt: "Используй $ps1-retro-horror и создай анимацию по этому сюжету."

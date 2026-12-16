@@ -1,0 +1,149 @@
+{
+  "title": "Пост номер три",
+  "fps": 30,
+  "aspect": "16:9",
+  "seed": 427,
+  "cast": {
+    "Nina": {
+      "age": 36,
+      "hair": "long",
+      "jacket": "#d38838",
+      "outfit": "jacket"
+    },
+    "Petrov": {
+      "gender": "man",
+      "age": 61,
+      "hair": "short",
+      "outfit": "work",
+      "jacket": "#4b7f81",
+      "face": "square"
+    }
+  },
+  "scenes": [
+    {
+      "id": "radio",
+      "set": "lab",
+      "frames": 225,
+      "portal": [
+        9,
+        10
+      ],
+      "actors": [
+        {
+          "id": "Nina",
+          "action": "talk",
+          "from": [
+            -0.63,
+            0,
+            0
+          ],
+          "yaw": 0.71,
+          "look": [
+            0.63,
+            1.55,
+            0
+          ]
+        },
+        {
+          "id": "Petrov",
+          "action": "talk",
+          "from": [
+            0.63,
+            0,
+            0
+          ],
+          "yaw": -0.71,
+          "look": [
+            -0.63,
+            1.55,
+            0
+          ],
+          "arm": 0
+        }
+      ],
+      "shots": [
+        {
+          "id": "question",
+          "at": 0,
+          "mode": "push",
+          "eye": [
+            0.08,
+            1.55,
+            1.17
+          ],
+          "aim": [
+            -0.59,
+            1.52,
+            0
+          ],
+          "push": 0.062,
+          "fov": 33
+        },
+        {
+          "id": "answer",
+          "at": 91,
+          "mode": "push",
+          "eye": [
+            -0.11,
+            1.61,
+            1.25
+          ],
+          "aim": [
+            0.58,
+            1.52,
+            0
+          ],
+          "push": 0.087,
+          "fov": 33
+        },
+        {
+          "id": "listen",
+          "at": 177,
+          "mode": "lock",
+          "eye": [
+            0.03,
+            1.43,
+            2.046
+          ],
+          "aim": [
+            0,
+            1.41,
+            0
+          ],
+          "fov": 41
+        }
+      ],
+      "events": [
+        {
+          "kind": "knock",
+          "at": 6.14,
+          "pan": 0.48
+        }
+      ],
+      "voice": [
+        {
+          "id": "q1",
+          "actor": "Nina",
+          "lang": "ru",
+          "speaker": "ru+f3",
+          "at": 0.55,
+          "end": 3.01,
+          "text": "Машина работает?",
+          "stress": "Маши́на рабо́тает?",
+          "pan": -0.18
+        },
+        {
+          "id": "a1",
+          "actor": "Petrov",
+          "lang": "ru",
+          "speaker": "ru+m2",
+          "at": 3.28,
+          "end": 5.82,
+          "text": "Сюда нельзя.",
+          "stress": "Сюда́ нельзя́.",
+          "pan": 0.18
+        }
+      ]
+    }
+  ]
+}
