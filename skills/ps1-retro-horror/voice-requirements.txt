@@ -1,0 +1,2 @@
+# Optional free local scratch voices; never needed to render silent/foley-only films.
+espeakng-loader==0.2.4

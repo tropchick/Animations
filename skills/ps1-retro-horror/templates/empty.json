@@ -1,0 +1,114 @@
+{
+  "title": "New scene",
+  "fps": 30,
+  "aspect": "16:9",
+  "seed": 36,
+  "internal": [
+    640,
+    360
+  ],
+  "style": {
+    "snap": 0.21,
+    "warp": 0.095,
+    "dither": 0.7,
+    "levels": 47
+  },
+  "cast": {
+    "lead": {
+      "age": 33,
+      "hair": "bob",
+      "outfit": "jacket",
+      "jacket": "#ccac49",
+      "backpack": true
+    }
+  },
+  "scenes": [
+    {
+      "id": "entrance",
+      "set": "school",
+      "frames": 180,
+      "actors": [
+        {
+          "id": "lead",
+          "action": "sneak",
+          "from": [
+            -0.28,
+            0,
+            -2.62
+          ],
+          "to": [
+            -0.28,
+            0,
+            0.73
+          ],
+          "item": "flashlight",
+          "look": [
+            1.2,
+            0.46,
+            4.2
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "id": "entry",
+          "at": 0,
+          "mode": "push",
+          "push": 0.19,
+          "eye": [
+            0.87,
+            1.38,
+            4.15
+          ],
+          "aim": [
+            0,
+            1.1,
+            -0.28
+          ],
+          "fov": 43,
+          "vertical": [
+            [
+              0,
+              [
+                0.1,
+                1.16,
+                4.59
+              ],
+              [
+                -0.13,
+                1.1,
+                -0.68
+              ],
+              58
+            ]
+          ]
+        }
+      ],
+      "weather": {
+        "kind": "dust",
+        "amount": 0.38
+      },
+      "light": {
+        "fog": 0.067
+      },
+      "portal": [
+        7,
+        8
+      ],
+      "sound": "ambient",
+      "events": [
+        {
+          "kind": "creak",
+          "at": 2.1,
+          "duration": 1.44,
+          "gain": 0.136,
+          "position": [
+            2,
+            1,
+            -1
+          ]
+        }
+      ]
+    }
+  ]
+}

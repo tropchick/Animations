@@ -1,0 +1,5 @@
+# Render environment tested on CPython 3.12 x86-64 Linux. Optional voices are separate.
+moderngl==5.12.0
+glcontext==3.0.0
+numpy==2.5.5
+Pillow==13.0.0
