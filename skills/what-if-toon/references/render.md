@@ -31,7 +31,7 @@ export function setup(options) {
   const st = stage(options)
   ground(st.scene)
   grove(st.scene)
-  rail(st.scene)
+  rail(st.scene, -1.2)
   lodge(st.scene)
   const measure = spatialAudit(st)
   const person = paperActor(st, wardrobe.pine)
